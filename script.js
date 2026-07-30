@@ -92,7 +92,7 @@ function drawPixelBall(ctx, cx, cy, radius, pixelSize, color) {
 }
 
 function shade3dBall(ctx, cx, cy, radius, pixelSize){
-    const lightVector = [0, 0, 30];
+    const lightPosition = [40,-70,70];
     for (let y = -radius; y <= radius; y += pixelSize) {
         for (let x = -radius; x <= radius; x += pixelSize) {
             if (x*x + y*y > radius*radius) {
@@ -102,18 +102,28 @@ function shade3dBall(ctx, cx, cy, radius, pixelSize){
                 const normalVector = [(x / radius), (y / radius), (z / radius)];
                 console.log(`normalVector: ${normalVector}`);
 
-                const idkwhatsthisvaluecalled = [(lightVector[0] - x), (lightVector[1] - y), (lightVector[2] - z)];
-                const samewiththisvalidkwhatscalled = (Math.sqrt((lightVector[0] - x)**2 + (lightVector[1] - y)**2 + (lightVector[2] - z)**2));
-                const normalLightDirectionVector = [(idkwhatsthisvaluecalled[0] / samewiththisvalidkwhatscalled), (idkwhatsthisvaluecalled[2] / samewiththisvalidkwhatscalled), (idkwhatsthisvaluecalled[2] / samewiththisvalidkwhatscalled)];
-                brightness = Math.max(0, ((normalVector[0] * normalLightDirectionVector[0]) + (normalVector[1] * normalLightDirectionVector[1]) + normalVector[2] * normalLightDirectionVector[2]));
+                const lightDirection = [
+                    (lightPosition[0] - x), 
+                    (lightPosition[1] - y), 
+                    (lightPosition[2] - z)
+                ];
+                const ligthMagnitude = (Math.sqrt((lightPosition[0] - x)**2 + (lightPosition[1] - y)**2 + (lightPosition[2] - z)**2));
+
+                const normalizedLightDirectionVector = [
+                    (lightDirection[0] / ligthMagnitude), 
+                    (lightDirection[1] / ligthMagnitude), 
+                    (lightDirection[2] / ligthMagnitude)
+                ];
+                brightness = (normalVector[0] * normalizedLightDirectionVector[0]) + (normalVector[1] * normalizedLightDirectionVector[1]) + (normalVector[2] * normalizedLightDirectionVector[2]);
+                //brightness = Math.max(0, ((normalVector[0] * normalLightDirectionVector[0]) + (normalVector[1] * normalLightDirectionVector[1]) + normalVector[2] * normalLightDirectionVector[2]));
                 console.log(brightness);
                 
                 let shade;
-                if (brightness >= 0.8) {
+                if (brightness >= 0.15) {
                     shade = "white";
-                } else if (brightness >= 0.3) {
+                } else if (brightness >= -0.3) {
                     shade = "lightgray";
-                } else if (brightness >= 0.001) {
+                } else if (brightness >= -0.57) {
                     shade = "rgb(110, 110, 110)";
                 } else {
                     shade = "rgb(62, 62, 62)";
