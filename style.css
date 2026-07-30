@@ -4,10 +4,17 @@
     box-sizing: border-box;
 }
 
+html {
+    overflow: hidden;
+}
+
 body {
     background-color: blue;
 }
 
+canvas {
+    display: block;
+}
 .grid-container {
     font-size: 10rem; 
     font-weight: 700; 
