@@ -76,65 +76,68 @@ function repeating_gradient(startX, startY, width, height, pattern) {
     ctx.shadowOffsetY = 0;
 };
 
-function drawPixelBall(ctx, cx, cy, radius, pixelSize, color) {
-  ctx.fillStyle = color;
-  console.log(cx, cy);
-  for (let y = -radius; y <= radius; y += pixelSize) {
-    console.log(`y=${y}` );
-    for (let x = -radius; x <= radius; x += pixelSize) {
-        console.log(`${x}, ${y} x=${x}` );
-      if (x * x + y * y <= radius * radius) {
-        ctx.fillRect(cx + x, (cy-radius) + y, pixelSize, pixelSize);
-      }
-    }
-  }
-  console.log("AHHHHHHHHHHHHHHHHHHHHHHHHHHHH")
-}
+function normalizeVector(vector, magnitude) {
+    normalized_vector =  [(vector[0] / magnitude), (vector[1] / magnitude), (vector[2] / magnitude)];
+    return normalized_vector;
+};
+// "white"; "lightgray"; "rgb(110, 110, 110)"; "rgb(62, 62, 62)";
+function shade3dBall(ctx, cx, cy, r, pixelSize){
+    const lightPosition = [60, -70, 50];
 
-function shade3dBall(ctx, cx, cy, radius, pixelSize){
-    const lightPosition = [40,-70,70];
-    for (let y = -radius; y <= radius; y += pixelSize) {
-        for (let x = -radius; x <= radius; x += pixelSize) {
-            if (x*x + y*y > radius*radius) {
+    const lightMagnitude = Math.sqrt(lightPosition[0]**2 + lightPosition[1]**2 + lightPosition[2]**2 );
+    const lightDir = normalizeVector(lightPosition, lightMagnitude); 
+
+    for (let y = -r-4; y <= r; y += pixelSize) {
+        for (let x = -r-2; x <= r+2; x += pixelSize) {
+            let check, brightness;
+
+            const d2 = x*x + y*y;
+            
+            if (d2 > (r*r + 340)) {
                 continue;
+            } else if (d2 > r*r) {
+                check = false;
+                const d = Math.sqrt(d2);
+                const px = x * r / d;
+                const py = y * r / d;
+                const pz = Math.sqrt(Math.max(0, r*r - px*px - py*py));
+                const outline_vector = normalizeVector([px, py, pz], r);
+                brightness = (outline_vector[0] * lightDir[0]) + (outline_vector[1] * lightDir[1]) + (outline_vector[2] * lightDir[2]);
             } else {
-                const z = Math.sqrt(radius*radius - x*x - y*y);
-                const normalVector = [(x / radius), (y / radius), (z / radius)];
-                console.log(`normalVector: ${normalVector}`);
-
-                const lightDirection = [
-                    (lightPosition[0] - x), 
-                    (lightPosition[1] - y), 
-                    (lightPosition[2] - z)
-                ];
-                const ligthMagnitude = (Math.sqrt((lightPosition[0] - x)**2 + (lightPosition[1] - y)**2 + (lightPosition[2] - z)**2));
-
-                const normalizedLightDirectionVector = [
-                    (lightDirection[0] / ligthMagnitude), 
-                    (lightDirection[1] / ligthMagnitude), 
-                    (lightDirection[2] / ligthMagnitude)
-                ];
-                brightness = (normalVector[0] * normalizedLightDirectionVector[0]) + (normalVector[1] * normalizedLightDirectionVector[1]) + (normalVector[2] * normalizedLightDirectionVector[2]);
-                //brightness = Math.max(0, ((normalVector[0] * normalLightDirectionVector[0]) + (normalVector[1] * normalLightDirectionVector[1]) + normalVector[2] * normalLightDirectionVector[2]));
-                console.log(brightness);
-                
-                let shade;
-                if (brightness >= 0.15) {
-                    shade = "white";
-                } else if (brightness >= -0.3) {
-                    shade = "lightgray";
-                } else if (brightness >= -0.57) {
-                    shade = "rgb(110, 110, 110)";
-                } else {
-                    shade = "rgb(62, 62, 62)";
-                }
-                ctx.fillStyle = shade;
-                ctx.fillRect(cx + x, (cy-radius) + y, pixelSize, pixelSize);
-
+                check = true;
+                const z = Math.sqrt(r*r - x*x - y*y);
+                const surface_vector = normalizeVector([x, y, z], r);
+                brightness = (surface_vector[0] * lightDir[0]) + (surface_vector[1] * lightDir[1]) + (surface_vector[2] * lightDir[2]);
             }
+            let shade;
+            if (!check) { 
+                if (brightness >= 0.6) { 
+                    shade = "white"; 
+                } else if (brightness >= 0.1) {
+                    shade = "lightgray"; 
+                } else if (brightness >= -0.2) { 
+                    shade = "rgb(110, 110, 110)"; 
+                } else { 
+                    shade = "rgb(62, 62, 62)"; 
+                }; 
+            } else { 
+                if (brightness >= 0.45) { 
+                    shade = "white"; 
+                } else if (brightness >= 0.05) {
+                    shade = "lightgray"; 
+                } else if (brightness >= -0.3) { 
+                    shade = "rgb(110, 110, 110)"; 
+                } else { 
+                    shade = "rgb(62, 62, 62)"; } 
+            };
+            ctx.fillStyle = shade;
+            ctx.fillRect(cx + x, (cy-r) + y, pixelSize, pixelSize);
+
         }
     }
 }
+
+shade3dBall(ctx, 100, innerHeight, 60, 2);
 
 const circle = new ball(60, 600, innerHeight);
 const title = new text("Ball", "serif", "160px", "bold", 20, 130, "#ffffff",true, 25, 135);
@@ -169,5 +172,6 @@ title.draw(ctx);
 
 repeating_gradient(20, 150, 300, 15, topGlitchBar);
 repeating_gradient(20, 165, 300, 7, bottomGlitchBar);
-//drawPixelBall(ctx, 300, innerHeight, 60, 2, "#ffffff");
+
 shade3dBall(ctx, 100, innerHeight, 60, 2);
+
