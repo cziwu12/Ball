@@ -84,12 +84,29 @@ function normalizeVector(vector, magnitude) {
 function shade3dBall(ctx, cx, cy, r, pixelSize){
     const lightPosition = [60, -70, 50];
 
+    const bayer4x4 = [
+        [0.0/16,  8.0/16,  2.0/16, 10.0/16],
+        [12.0/16, 4.0/16, 14.0/16,  6.0/16],
+        [3.0/16, 11.0/16,  1.0/16,  9.0/16],
+        [15.0/16, 7.0/16, 13.0/16,  5.0/16]
+    ];
+
     const lightMagnitude = Math.sqrt(lightPosition[0]**2 + lightPosition[1]**2 + lightPosition[2]**2 );
     const lightDir = normalizeVector(lightPosition, lightMagnitude); 
 
+    const ditherSpread = 0.3;
+
     for (let y = -r-4; y <= r; y += pixelSize) {
         for (let x = -r-2; x <= r+2; x += pixelSize) {
-            let check, brightness;
+            let check, brightness, ditherBrightness;
+
+            screenX = Math.floor(cy + x / pixelSize);
+            screenY = Math.floor((cy - r) + y / pixelSize);
+
+            const bayerX = ((screenX % 4) + 4) % 4;
+            const bayerY = ((screenY % 4) + 4) % 4;
+
+            const ditherValue = (bayer4x4[bayerY][bayerX] - 0.5) * ditherSpread;
 
             const d2 = x*x + y*y;
             
@@ -109,23 +126,25 @@ function shade3dBall(ctx, cx, cy, r, pixelSize){
                 const surface_vector = normalizeVector([x, y, z], r);
                 brightness = (surface_vector[0] * lightDir[0]) + (surface_vector[1] * lightDir[1]) + (surface_vector[2] * lightDir[2]);
             }
+            ditherBrightness = brightness + ditherValue;
+
             let shade;
             if (!check) { 
-                if (brightness >= 0.6) { 
+                if (ditherBrightness >= 0.6) { 
                     shade = "white"; 
-                } else if (brightness >= 0.1) {
+                } else if (ditherBrightness >= 0.1) {
                     shade = "lightgray"; 
-                } else if (brightness >= -0.2) { 
+                } else if (ditherBrightness >= -0.2) { 
                     shade = "rgb(110, 110, 110)"; 
                 } else { 
                     shade = "rgb(62, 62, 62)"; 
                 }; 
             } else { 
-                if (brightness >= 0.45) { 
+                if (ditherBrightness >= 0.45) { 
                     shade = "white"; 
-                } else if (brightness >= 0.05) {
+                } else if (ditherBrightness >= 0.05) {
                     shade = "lightgray"; 
-                } else if (brightness >= -0.3) { 
+                } else if (ditherBrightness >= -0.3) { 
                     shade = "rgb(110, 110, 110)"; 
                 } else { 
                     shade = "rgb(62, 62, 62)"; } 
