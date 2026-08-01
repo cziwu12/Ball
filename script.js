@@ -1,20 +1,42 @@
 const canvas = document.getElementById('myCanvas');
 const ctx = canvas.getContext('2d');
 
-class ball {
-    constructor(r, startx, starty, color="#ffffff") {
+class ball { 
+    constructor(r, startx, starty, dx, dy, color="#ffffff") {
         this.r = r;
         this.startx = startx;
         this.starty = starty - r;
+        this.dx = dx; 
+        this.dy = dy; 
         this.color = color;
+        this.prevX = startx;
+        this.prevY = starty - r;
     }
 
-    draw(ctx) {
+    draw(ctx, dx, dy) {
+        const clearSize = this.r * 2 + 2; 
+        ctx.clearRect(this.prevX - this.r - 1, this.prevY - this.r - 1, clearSize, clearSize);
+
+        if (this.startx + dx > canvas.width - this.r || this.startx + dx < this.r) {
+            this.dx = -this.dx;
+        };
+        
+        if (this.starty + dy > canvas.height - this.r || this.starty + dy < this.r) {
+            this.dy = -this.dy;
+        };
+
+        this.startx += this.dx;
+        this.starty += this.dy;
+
         ctx.beginPath();
         ctx.arc(this.startx, this.starty, this.r, 0, Math.PI * 2);
         ctx.fillStyle = this.color;
         ctx.fill();
         ctx.closePath();
+
+        this.prevX = this.startx;
+        this.prevY = this.starty;
+
     }
 
     shade(ctx, pixelSize, lightpos){
@@ -27,7 +49,7 @@ class ball {
             [15.0/16, 7.0/16, 13.0/16,  5.0/16]
         ];
 
-        const ditherSpread = 0.3;
+        const ditherSpread = 0.4;
 
         for (let y = -(this.r)-4; y <= (this.r); y += pixelSize) {
             for (let x = -(this.r)-2; x <= (this.r)+2; x += pixelSize) {
@@ -183,10 +205,7 @@ function normalizeVector(vector, magnitude) {
     return normalized_vector;
 };
 
-
 const lightpos = [innerWidth/2, -30, 250];
-const circle1 = new ball(60, 600, innerHeight);
-const circle2 = new ball(120, 200, innerHeight);
 const title = new text("Ball", "serif", "160px", "bold", 20, 130, "#ffffff",true, 25, 135);
 
 const topGlitchBar = [
@@ -210,16 +229,27 @@ const bottomGlitchBar = [
   { color: 'white', start: 113, end: 133 }
 ];
 
+function updateAni() {
+
+}
+
 canvas.width = window.innerWidth;
 canvas.height = window.innerHeight;
 
-circle1.shade(ctx, 2, lightpos);
-circle2.shade(ctx, 2, lightpos);
-title.draw(ctx);
+let canvasX = canvas.width / 2;
+let canvasY = canvas.height - 60;
+let dx = 2;
+let dy = -2;
 
+const circle1 = new ball(60, canvasX, canvasY, 2, -2);
+
+//circle1.shade(ctx, 2, lightpos);
+//circle2.shade(ctx, 2, lightpos);
+title.draw(ctx);
 
 repeating_gradient(20, 150, 300, 15, topGlitchBar);
 repeating_gradient(20, 165, 300, 7, bottomGlitchBar);
 
+setInterval(() => circle1.draw(ctx, dx, dy), 10);
 
 
