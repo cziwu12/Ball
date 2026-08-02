@@ -15,7 +15,15 @@ class ball {
 
     draw(ctx, dx, dy) {
         const clearSize = this.r * 2 + 2; 
-        ctx.clearRect(this.prevX - this.r - 1, this.prevY - this.r - 1, clearSize, clearSize);
+        //ctx.clearRect(this.prevX - this.r - 1, this.prevY - this.r - 1, clearSize, clearSize);
+
+        ctx.globalCompositeOperation = 'destination-out';
+        
+        ctx.beginPath();
+        ctx.arc(this.prevX, this.prevY, this.r, 0, Math.PI * 2);
+        ctx.closePath();
+
+        ctx.globalCompositeOperation = 'source-over';
 
         if (this.startx + dx > canvas.width - this.r || this.startx + dx < this.r) {
             this.dx = -this.dx;
@@ -139,6 +147,27 @@ class ball {
         }
     }
 
+    shadow(ctx, lightpos) {
+        const d = Math.sqrt((lightpos[0] - this.startx)**2 + (lightpos[1] - this.starty)**2);
+        console.log(`d = ${d}`)
+        const theta = Math.atan2(lightpos[1] - this.starty, lightpos[0] - this.startx);
+        const alpha = Math.asin(this.r / d)
+        console.log(`theta = ${theta}`)
+
+        const y1 = lightpos[1] - lightpos[0] * Math.tan(theta + alpha);
+        const y2 = lightpos[1] - lightpos[0] * Math.tan(theta - alpha);
+        console.log(`y1 = ${y1}, y2 = ${y2}`)
+        console.log(`cc: ${Math.tan(theta + alpha)} hh: ${Math.tan(theta - alpha)}`)
+
+        const a = Math.abs(y1 - y2) / 2;
+        const b = (this.r * lightpos[0]) / Math.sqrt((lightpos[0] - this.startx)**2 - this.r**2);
+        console.log(`a = ${a}, b = ${b}`)
+
+        const area = Math.PI * a * b;
+        console.log(area);
+
+    }
+
 };
 
 class text {
@@ -171,7 +200,6 @@ class text {
 function repeating_gradient(startX, startY, width, height, pattern) {
     ctx.beginPath();
     ctx.rect(startX, startY, width, height);
-    console.log(startX, startY, width, height);
 
     ctx.shadowColor = 'rgb(26, 25, 25)';
     ctx.shadowOffsetX = 5;
@@ -207,6 +235,7 @@ function normalizeVector(vector, magnitude) {
 
 const lightpos = [innerWidth/2, -30, 250];
 const title = new text("Ball", "serif", "160px", "bold", 20, 130, "#ffffff",true, 25, 135);
+const ct_start = new text("click anywhere to start", "Arial", "20px", "", innerWidth/2, innerHeight - 50, "#e2e2e2", true, innerWidth/2 + 2, innerHeight-47);
 
 const topGlitchBar = [
   { color: 'white', start: 0, end: 20 },
@@ -241,15 +270,55 @@ let canvasY = canvas.height - 60;
 let dx = 2;
 let dy = -2;
 
-const circle1 = new ball(60, canvasX, canvasY, 2, -2);
-
 //circle1.shade(ctx, 2, lightpos);
 //circle2.shade(ctx, 2, lightpos);
 title.draw(ctx);
+ct_start.draw(ctx)
 
 repeating_gradient(20, 150, 300, 15, topGlitchBar);
 repeating_gradient(20, 165, 300, 7, bottomGlitchBar);
 
-setInterval(() => circle1.draw(ctx, dx, dy), 10);
+function update() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    console.log(lightpos)
 
+    title.draw(ctx);
+    repeating_gradient(20, 150, 300, 15, topGlitchBar);
+    repeating_gradient(20, 165, 300, 7, bottomGlitchBar);
 
+    circle1.draw(ctx, dx, dy);
+    circle1.shade(ctx, 2, lightpos);
+    circle1.shadow(ctx, lightpos);
+
+}
+
+canvas.addEventListener("click", (event)=>{
+    setInterval(update, 10);
+})
+
+function init() {
+    const title = new text("Ball", "serif", "160px", "bold", 20, 130, "#ffffff",true, 25, 135);
+    const ct_start = new text("click anywhere to start", "Arial", "20px", "", innerWidth/2, innerHeight - 50, "#e2e2e2", true, innerWidth/2 + 2, innerHeight-47);
+    const lightpos = [innerWidth/2, -30, 250];
+
+    const circle1 = new ball(60, 60, 120, 2, -2);
+}
+
+function animate() {
+    requestAnimationFrame(animate);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    console.log(lightpos)
+
+    title.draw(ctx);
+    repeating_gradient(20, 150, 300, 15, topGlitchBar);
+    repeating_gradient(20, 165, 300, 7, bottomGlitchBar);
+
+    circle1.draw(ctx, dx, dy);
+    circle1.shade(ctx, 2, lightpos);
+    circle1.shadow(ctx, lightpos);
+}
+
+init();
+canvas.addEventListener("click", (event)=>{
+    animate();
+});
