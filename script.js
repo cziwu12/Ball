@@ -1,6 +1,3 @@
-const canvas = document.getElementById('myCanvas');
-const ctx = canvas.getContext('2d');
-
 class ball { 
     constructor(r, startx, starty, dx, dy, color="#ffffff") {
         this.r = r;
@@ -233,54 +230,52 @@ function normalizeVector(vector, magnitude) {
     return normalized_vector;
 };
 
+const canvas = document.getElementById('myCanvas');
+const ctx = canvas.getContext('2d');
+
 const lightpos = [innerWidth/2, -30, 250];
-const title = new text("Ball", "serif", "160px", "bold", 20, 130, "#ffffff",true, 25, 135);
-const ct_start = new text("click anywhere to start", "Arial", "20px", "", innerWidth/2, innerHeight - 50, "#e2e2e2", true, innerWidth/2 + 2, innerHeight-47);
 
-const topGlitchBar = [
-  { color: 'white', start: 0, end: 20 },
-  { color: 'yellow', start: 20, end: 40 },
-  { color: 'cyan', start: 40, end: 60 },
-  { color: 'lime', start: 60, end: 80 },
-  { color: 'magenta', start: 80, end: 100 },
-  { color: 'red', start: 100, end: 120 },
-  { color: 'rgb(76,0,255)', start: 120, end: 140 },
-  { color: 'black', start: 140, end: 142 }
-];
+let title, ct_start, topGlitchBar, bottomGlitchBar;
+let circle1, dx, dy;
 
-const bottomGlitchBar = [
-  { color: 'rgb(55, 7, 169)', start: 0, end: 13 },
-  { color: 'black', start: 13, end: 33 },
-  { color: 'rgb(248, 3, 223)', start: 33, end: 53 },
-  { color: 'rgb(250, 250, 2)', start: 53, end: 73 },
-  { color: 'rgb(0, 247, 255)', start: 73, end: 93 },
-  { color: 'black', start: 93, end: 113 },
-  { color: 'white', start: 113, end: 133 }
-];
+function init() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
 
-function updateAni() {
+    title = new text("Ball", "serif", "160px", "bold", 20, 130, "#ffffff",true, 25, 135);
+    ct_start = new text("click anywhere to start", "Arial", "20px", "", innerWidth/2, innerHeight - 50, "#e2e2e2", true, innerWidth/2 + 2, innerHeight-47);
 
+    topGlitchBar = [
+    { color: 'white', start: 0, end: 20 },
+    { color: 'yellow', start: 20, end: 40 },
+    { color: 'cyan', start: 40, end: 60 },
+    { color: 'lime', start: 60, end: 80 },
+    { color: 'magenta', start: 80, end: 100 },
+    { color: 'red', start: 100, end: 120 },
+    { color: 'rgb(76,0,255)', start: 120, end: 140 },
+    { color: 'black', start: 140, end: 142 }
+    ];
+
+    bottomGlitchBar = [
+    { color: 'rgb(55, 7, 169)', start: 0, end: 13 },
+    { color: 'black', start: 13, end: 33 },
+    { color: 'rgb(248, 3, 223)', start: 33, end: 53 },
+    { color: 'rgb(250, 250, 2)', start: 53, end: 73 },
+    { color: 'rgb(0, 247, 255)', start: 73, end: 93 },
+    { color: 'black', start: 93, end: 113 },
+    { color: 'white', start: 113, end: 133 }
+    ];
+
+    circle1 = new ball(60, 60, 120, 2, -2);
+
+    dx = 2;
+    dy = -2;
+
+    update();
 }
 
-canvas.width = window.innerWidth;
-canvas.height = window.innerHeight;
-
-let canvasX = canvas.width / 2;
-let canvasY = canvas.height - 60;
-let dx = 2;
-let dy = -2;
-
-//circle1.shade(ctx, 2, lightpos);
-//circle2.shade(ctx, 2, lightpos);
-title.draw(ctx);
-ct_start.draw(ctx)
-
-repeating_gradient(20, 150, 300, 15, topGlitchBar);
-repeating_gradient(20, 165, 300, 7, bottomGlitchBar);
-
 function update() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    console.log(lightpos)
+    animate();
 
     title.draw(ctx);
     repeating_gradient(20, 150, 300, 15, topGlitchBar);
@@ -288,37 +283,12 @@ function update() {
 
     circle1.draw(ctx, dx, dy);
     circle1.shade(ctx, 2, lightpos);
-    circle1.shadow(ctx, lightpos);
 
-}
-
-canvas.addEventListener("click", (event)=>{
-    setInterval(update, 10);
-})
-
-function init() {
-    const title = new text("Ball", "serif", "160px", "bold", 20, 130, "#ffffff",true, 25, 135);
-    const ct_start = new text("click anywhere to start", "Arial", "20px", "", innerWidth/2, innerHeight - 50, "#e2e2e2", true, innerWidth/2 + 2, innerHeight-47);
-    const lightpos = [innerWidth/2, -30, 250];
-
-    const circle1 = new ball(60, 60, 120, 2, -2);
+    window.requestAnimationFrame(update);
 }
 
 function animate() {
-    requestAnimationFrame(animate);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    console.log(lightpos)
-
-    title.draw(ctx);
-    repeating_gradient(20, 150, 300, 15, topGlitchBar);
-    repeating_gradient(20, 165, 300, 7, bottomGlitchBar);
-
-    circle1.draw(ctx, dx, dy);
-    circle1.shade(ctx, 2, lightpos);
-    circle1.shadow(ctx, lightpos);
 }
 
 init();
-canvas.addEventListener("click", (event)=>{
-    animate();
-});
