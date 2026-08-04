@@ -23,11 +23,13 @@ class ball {
         ctx.globalCompositeOperation = 'source-over';
 
         if (this.startx + dx > canvas.width - this.r || this.startx + dx < this.r) {
-            this.dx = -this.dx;
+            this.dx = -this.dx * 0.8;
         };
         
         if (this.starty + dy > canvas.height - this.r || this.starty + dy < this.r) {
-            this.dy = -this.dy;
+            this.dy = -this.dy * 0.8;
+        } else {
+            this.dy += 1;
         };
 
         this.startx += this.dx;
@@ -168,11 +170,12 @@ class ball {
 };
 
 class text {
-    constructor(tText, tfont, tsize, tType, tX, tY, tcolor="#ffffff", tshadow=false, tshadowX, tshadowY) {
+    constructor(tText, tfont, tsize, tType, tAlign="left", tX, tY, tcolor="#ffffff", tshadow=false, tshadowX, tshadowY) {
         this.tText = tText;
         this.tfont = tfont;
         this.tsize = tsize;
         this.tType =tType;
+        this.tAlign = tAlign;
         this.tX = tX;
         this.tY = tY;
         this.tcolor = tcolor;
@@ -183,18 +186,21 @@ class text {
 
     draw(ctx) {
         if (this.tshadow) {
+            ctx.textAlign = this.tAlign;
             ctx.font = `${this.tType} ${this.tsize} ${this.tfont}`;
             ctx.fillStyle = "rgb(26,25,25)"
             ctx.fillText(this.tText, this.tshadowX, this.tshadowY);
         }
         ctx.font = `${this.tType} ${this.tsize} ${this.tfont}`;
         ctx.fillStyle = this.tcolor;
+        ctx.textAlign = this.tAlign;
         ctx.fillText(this.tText, this.tX, this.tY);
     }
 
 };
 
 function repeating_gradient(startX, startY, width, height, pattern) {
+    ctx.save();
     ctx.beginPath();
     ctx.rect(startX, startY, width, height);
 
@@ -223,6 +229,8 @@ function repeating_gradient(startX, startY, width, height, pattern) {
     ctx.shadowColor = 'transparent';
     ctx.shadowOffsetX = 0;
     ctx.shadowOffsetY = 0;
+
+    ctx.restore(); 
 };
 
 function normalizeVector(vector, magnitude) {
@@ -235,6 +243,8 @@ const ctx = canvas.getContext('2d');
 
 const lightpos = [innerWidth/2, -30, 250];
 
+let is_start = false;
+
 let title, ct_start, topGlitchBar, bottomGlitchBar;
 let circle1, dx, dy;
 
@@ -242,8 +252,8 @@ function init() {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
 
-    title = new text("Ball", "serif", "160px", "bold", 20, 130, "#ffffff",true, 25, 135);
-    ct_start = new text("click anywhere to start", "Arial", "20px", "", innerWidth/2, innerHeight - 50, "#e2e2e2", true, innerWidth/2 + 2, innerHeight-47);
+    title = new text("Ball", "serif", "160px", "bold", "left", 20, 130, "#ffffff",true, 25, 135);
+    ct_start = new text("click anywhere to start", "Arial", "20px", "", "center", innerWidth/2, innerHeight - 50, "#e2e2e2", true, (innerWidth/2) + 2, innerHeight-47);
 
     topGlitchBar = [
     { color: 'white', start: 0, end: 20 },
@@ -266,12 +276,11 @@ function init() {
     { color: 'white', start: 113, end: 133 }
     ];
 
-    circle1 = new ball(60, 60, 120, 2, -2);
+    dx = -1;
+    dy = 2;
 
-    dx = 2;
-    dy = -2;
+    circle1 = new ball(60, (innerWidth/5)*4, 120, dx, dy);
 
-    update();
 }
 
 function update() {
@@ -288,7 +297,21 @@ function update() {
 }
 
 function animate() {
+    if (!is_start) return;
+
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 }
 
 init();
+
+title.draw(ctx);
+repeating_gradient(20, 150, 300, 15, topGlitchBar);
+repeating_gradient(20, 165, 300, 7, bottomGlitchBar);
+ct_start.draw(ctx);
+    
+canvas.addEventListener("click", () => {
+    if (is_start == false) {
+        is_start = true;
+        update();
+    }
+})
