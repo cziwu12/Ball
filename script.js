@@ -1,16 +1,16 @@
 class ball { 
-    constructor(r, startx, starty, dx, dy, color="#ffffff") {
+    constructor(r, x, y, dx, dy, color="#ffffff") {
         this.r = r;
-        this.startx = startx;
-        this.starty = starty - r;
+        this.x = x;
+        this.y = y - r;
         this.dx = dx; 
         this.dy = dy; 
         this.color = color;
-        this.prevX = startx;
-        this.prevY = starty - r;
+        this.prevX = x;
+        this.prevY = y - r;
     }
 
-    draw(ctx, dx, dy) {
+    draw(ctx, drawPosX=this.x, drawPosY=this.y) {
         const clearSize = this.r * 2 + 2; 
         //ctx.clearRect(this.prevX - this.r - 1, this.prevY - this.r - 1, clearSize, clearSize);
 
@@ -22,27 +22,27 @@ class ball {
 
         ctx.globalCompositeOperation = 'source-over';
 
-        if (this.startx + dx > canvas.width - this.r || this.startx + dx < this.r) {
+        if (this.x + dx + this.dx > canvas.width - this.r || this.x + dx + this.dx < this.r) {
             this.dx = -this.dx * 0.8;
         };
         
-        if (this.starty + dy > canvas.height - this.r || this.starty + dy < this.r) {
+        if (this.y + dy + this.dy > canvas.height - this.r || this.y + dy + this.dy < this.r) {
             this.dy = -this.dy * 0.8;
         } else {
             this.dy += 1;
         };
 
-        this.startx += this.dx;
-        this.starty += this.dy;
+        this.x += this.dx;
+        this.y += this.dy;
 
         ctx.beginPath();
-        ctx.arc(this.startx, this.starty, this.r, 0, Math.PI * 2);
+        ctx.arc(drawPosX, drawPosY, this.r, 0, Math.PI * 2);
         ctx.fillStyle = this.color;
         ctx.fill();
         ctx.closePath();
 
-        this.prevX = this.startx;
-        this.prevY = this.starty;
+        this.prevX = this.x;
+        this.prevY = this.y;
 
     }
 
@@ -62,8 +62,8 @@ class ball {
             for (let x = -(this.r)-2; x <= (this.r)+2; x += pixelSize) {
                 let check, brightness, ditherBrightness;
 
-                screenX = Math.floor(this.startx + x / pixelSize);
-                screenY = Math.floor(this.starty + y / pixelSize);
+                screenX = Math.floor(this.x + x / pixelSize);
+                screenY = Math.floor(this.y + y / pixelSize);
 
                 const bayerX = ((screenX % 4) + 4) % 4;
                 const bayerY = ((screenY % 4) + 4) % 4;
@@ -81,8 +81,8 @@ class ball {
                     const py = y * (this.r) / d;
                     const pz = Math.sqrt(Math.max(0, (this.r)*(this.r) - px*px - py*py));
                     const outline_vector = normalizeVector([px, py, pz], this.r);
-                    const worldX = this.startx + px;
-                    const worldY = this.starty + py;
+                    const worldX = this.x + px;
+                    const worldY = this.y + py;
                     const worldZ = pz;
                     const lightVector = [
                         lightPosition[0] - worldX,
@@ -100,8 +100,8 @@ class ball {
                     check = true;
                     const z = Math.sqrt((this.r)*(this.r) - x*x - y*y);
                     const surface_vector = normalizeVector([x, y, z], this.r);
-                    const worldX = this.startx + x;
-                    const worldY = this.starty + y;
+                    const worldX = this.x + x;
+                    const worldY = this.y + y;
                     const worldZ = z;
                     const lightVector = [
                         lightPosition[0] - worldX,
@@ -140,31 +140,10 @@ class ball {
                         shade = "rgb(62, 62, 62)"; } 
                 };
                 ctx.fillStyle = shade;
-                ctx.fillRect(this.startx + x, this.starty + y, pixelSize, pixelSize);
+                ctx.fillRect(this.x + x, this.y + y, pixelSize, pixelSize);
 
             }
         }
-    }
-
-    shadow(ctx, lightpos) {
-        const d = Math.sqrt((lightpos[0] - this.startx)**2 + (lightpos[1] - this.starty)**2);
-        console.log(`d = ${d}`)
-        const theta = Math.atan2(lightpos[1] - this.starty, lightpos[0] - this.startx);
-        const alpha = Math.asin(this.r / d)
-        console.log(`theta = ${theta}`)
-
-        const y1 = lightpos[1] - lightpos[0] * Math.tan(theta + alpha);
-        const y2 = lightpos[1] - lightpos[0] * Math.tan(theta - alpha);
-        console.log(`y1 = ${y1}, y2 = ${y2}`)
-        console.log(`cc: ${Math.tan(theta + alpha)} hh: ${Math.tan(theta - alpha)}`)
-
-        const a = Math.abs(y1 - y2) / 2;
-        const b = (this.r * lightpos[0]) / Math.sqrt((lightpos[0] - this.startx)**2 - this.r**2);
-        console.log(`a = ${a}, b = ${b}`)
-
-        const area = Math.PI * a * b;
-        console.log(area);
-
     }
 
 };
@@ -244,13 +223,15 @@ const ctx = canvas.getContext('2d');
 const lightpos = [innerWidth/2, -30, 250];
 
 let is_start = false;
-
+let mousePos = {x: undefined, y: undefined};
 let title, ct_start, topGlitchBar, bottomGlitchBar;
-let circle1, dx, dy;
+let circle1, dx, dy, iniCircleX, iniCircleY;
 
 function init() {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
+
+    isDragging = false;
 
     title = new text("Ball", "serif", "160px", "bold", "left", 20, 130, "#ffffff",true, 25, 135);
     ct_start = new text("click anywhere to start", "Arial", "20px", "", "center", innerWidth/2, innerHeight - 50, "#e2e2e2", true, (innerWidth/2) + 2, innerHeight-47);
@@ -276,11 +257,12 @@ function init() {
     { color: 'white', start: 113, end: 133 }
     ];
 
+    iniCircleX = (innerWidth/5)*4;
+    iniCircleY = 120;
     dx = -1;
     dy = 2;
 
-    circle1 = new ball(60, (innerWidth/5)*4, 120, dx, dy);
-
+    circle1 = new ball(60, iniCircleX, iniCircleY, dx, dy);
 }
 
 function update() {
@@ -290,7 +272,7 @@ function update() {
     repeating_gradient(20, 150, 300, 15, topGlitchBar);
     repeating_gradient(20, 165, 300, 7, bottomGlitchBar);
 
-    circle1.draw(ctx, dx, dy);
+    circle1.draw(ctx);
     circle1.shade(ctx, 2, lightpos);
 
     window.requestAnimationFrame(update);
@@ -314,4 +296,37 @@ canvas.addEventListener("click", () => {
         is_start = true;
         update();
     }
+})
+
+function getMousePos(canvas, e) {
+    const rectBounds = canvas.getBoundingClientRect();
+    return {
+        x: e.clientX - rectBounds.left,
+        y: e.clientY - rectBounds.top
+    }
+}
+
+function isInside(mousePos, circlePos) {
+    let distanceX = mousePos.x - circlePos.x;
+    let distanceY = mousePos.y - circlePos.y;
+
+    return (distanceX * distanceX + distanceY * distanceY) <= (circlePos.r * circlePos.r)
+
+}
+
+canvas.addEventListener("mousedown", (e) => {
+    let mousePos = getMousePos(canvas, e);
+    if (isInside(mousePos, circle1)) {
+        isDragging = true;
+    }
+    
+})
+
+canvas.addEventListener("mousemove", (e) => {
+    if (!isDragging) return;
+    circle1.draw(ctx, mousePos.x, mousePos.y);
+})
+
+canvas.addEventListener("mouseup", (e) => {
+    isDragging = false;
 })
