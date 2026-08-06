@@ -133,23 +133,6 @@ class ball {
             }
         }
     }
-
-    gravity(dx, dy) {
-        if (this.x + dx + this.dx > canvas.width - this.r || this.x + dx + this.dx < this.r) {
-            this.dx = -this.dx * 0.8;
-        };
-        
-        if (this.y + dy + this.dy > canvas.height - this.r || this.y + dy + this.dy < this.r) {
-            this.dy = -this.dy * 0.8;
-        } else {
-            this.dy += 1;
-        };
-
-        this.x += this.dx;
-        this.y += this.dy;
-
-    }
-
 };
 
 class text {
@@ -344,8 +327,23 @@ canvas.addEventListener("mousedown", (e) => {
 canvas.addEventListener("mousemove", (e) => {
     mousePos = getMousePos(canvas, e);
     if (!isDragging) return;
-    circle1.x = mousePos.x;
-    circle1.y = mousePos.y;
+    if (mousePos.y + circle1.r > innerHeight - 65) {
+        circle1.y = mousePos.y - circle1.r;
+    } else if (mousePos.y - circle1.r < 0) {
+        circle1.y = mousePos.y + circle1.r;
+    } else {
+        circle1.y = mousePos.y;
+    }
+
+    if (mousePos.x + circle1.r > innerWidth) {
+        circle1.x = mousePos.x - circle1.r;
+    } else if (mousePos.x - circle1.r < 0) {
+        circle1.x = mousePos.x + circle1.r;
+    } else {
+        circle1.x = mousePos.x;
+    }
+
+    console.log(innerHeight, circle1.y)
 
 })
 
