@@ -133,6 +133,39 @@ class ball {
             }
         }
     }
+
+    gravity(dx, dy) {
+        if (this.x + dx + this.dx > canvas.width - this.r || this.x + dx + this.dx < this.r) {
+            this.dx = -this.dx * 0.8;
+        };
+        
+        if (this.y + dy + this.dy > canvas.height - this.r || this.y + dy + this.dy < this.r) {
+            this.dy = -this.dy * 0.8;
+        } else {
+            this.dy += 1;
+        };
+
+        this.x += this.dx;
+        this.y += this.dy;
+    }
+
+    dragLimit(mousePos) {
+        if (mousePos.y + this.r > innerHeight - 65) {
+            this.y = mousePos.y - this.r;
+        } else if (mousePos.y - this.r < 0) {
+            this.y = mousePos.y + this.r;
+        } else {
+            this.y = mousePos.y;
+        }
+
+        if (mousePos.x + this.r > innerWidth) {
+            this.x = mousePos.x - this.r;
+        } else if (mousePos.x - this.r < 0) {
+            this.x = mousePos.x + this.r;
+        } else {
+            this.x = mousePos.x;
+        }
+    }
 };
 
 class text {
@@ -271,18 +304,7 @@ function animate() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     if (isDragging == false) {
-        if (circle1.x + dx + circle1.dx > canvas.width - circle1.r || circle1.x + dx + circle1.dx < circle1.r) {
-            circle1.dx = -circle1.dx * 0.8;
-        };
-        
-        if (circle1.y + dy + circle1.dy > canvas.height - circle1.r || circle1.y + dy + circle1.dy < circle1.r) {
-            circle1.dy = -circle1.dy * 0.8;
-        } else {
-            circle1.dy += 1;
-        };
-
-        circle1.x += circle1.dx;
-        circle1.y += circle1.dy;
+        circle1.gravity(dx, dy);
     }
 }
 
@@ -327,24 +349,7 @@ canvas.addEventListener("mousedown", (e) => {
 canvas.addEventListener("mousemove", (e) => {
     mousePos = getMousePos(canvas, e);
     if (!isDragging) return;
-    if (mousePos.y + circle1.r > innerHeight - 65) {
-        circle1.y = mousePos.y - circle1.r;
-    } else if (mousePos.y - circle1.r < 0) {
-        circle1.y = mousePos.y + circle1.r;
-    } else {
-        circle1.y = mousePos.y;
-    }
-
-    if (mousePos.x + circle1.r > innerWidth) {
-        circle1.x = mousePos.x - circle1.r;
-    } else if (mousePos.x - circle1.r < 0) {
-        circle1.x = mousePos.x + circle1.r;
-    } else {
-        circle1.x = mousePos.x;
-    }
-
-    console.log(innerHeight, circle1.y)
-
+    circle1.dragLimit(mousePos);
 })
 
 canvas.addEventListener("mouseup", (e) => {
