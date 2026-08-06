@@ -1,5 +1,5 @@
 class ball { 
-    constructor(r, x, y, dx, dy, color="#ffffff") {
+    constructor(r, x, y, dx, dy, color="#ffffff", isgravity=true) {
         this.r = r;
         this.x = x;
         this.y = y - r;
@@ -8,9 +8,10 @@ class ball {
         this.color = color;
         this.prevX = x;
         this.prevY = y - r;
+        this.isgravity = isgravity
     }
 
-    draw(ctx, drawPosX=this.x, drawPosY=this.y) {
+    draw(ctx) {
         const clearSize = this.r * 2 + 2; 
         //ctx.clearRect(this.prevX - this.r - 1, this.prevY - this.r - 1, clearSize, clearSize);
 
@@ -22,21 +23,8 @@ class ball {
 
         ctx.globalCompositeOperation = 'source-over';
 
-        if (this.x + dx + this.dx > canvas.width - this.r || this.x + dx + this.dx < this.r) {
-            this.dx = -this.dx * 0.8;
-        };
-        
-        if (this.y + dy + this.dy > canvas.height - this.r || this.y + dy + this.dy < this.r) {
-            this.dy = -this.dy * 0.8;
-        } else {
-            this.dy += 1;
-        };
-
-        this.x += this.dx;
-        this.y += this.dy;
-
         ctx.beginPath();
-        ctx.arc(drawPosX, drawPosY, this.r, 0, Math.PI * 2);
+        ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
         ctx.fillStyle = this.color;
         ctx.fill();
         ctx.closePath();
@@ -144,6 +132,22 @@ class ball {
 
             }
         }
+    }
+
+    gravity(dx, dy) {
+        if (this.x + dx + this.dx > canvas.width - this.r || this.x + dx + this.dx < this.r) {
+            this.dx = -this.dx * 0.8;
+        };
+        
+        if (this.y + dy + this.dy > canvas.height - this.r || this.y + dy + this.dy < this.r) {
+            this.dy = -this.dy * 0.8;
+        } else {
+            this.dy += 1;
+        };
+
+        this.x += this.dx;
+        this.y += this.dy;
+
     }
 
 };
@@ -315,7 +319,7 @@ function isInside(mousePos, circlePos) {
 }
 
 canvas.addEventListener("mousedown", (e) => {
-    let mousePos = getMousePos(canvas, e);
+    mousePos = getMousePos(canvas, e);
     if (isInside(mousePos, circle1)) {
         isDragging = true;
     }
@@ -323,8 +327,11 @@ canvas.addEventListener("mousedown", (e) => {
 })
 
 canvas.addEventListener("mousemove", (e) => {
+    mousePos = getMousePos(canvas, e);
     if (!isDragging) return;
-    circle1.draw(ctx, mousePos.x, mousePos.y);
+    circle1.x = mousePos.x;
+    circle1.y = mousePos.y;
+
 })
 
 canvas.addEventListener("mouseup", (e) => {
