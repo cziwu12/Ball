@@ -286,6 +286,21 @@ function animate() {
     if (!is_start) return;
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    if (isDragging == false) {
+        if (circle1.x + dx + circle1.dx > canvas.width - circle1.r || circle1.x + dx + circle1.dx < circle1.r) {
+            circle1.dx = -circle1.dx * 0.8;
+        };
+        
+        if (circle1.y + dy + circle1.dy > canvas.height - circle1.r || circle1.y + dy + circle1.dy < circle1.r) {
+            circle1.dy = -circle1.dy * 0.8;
+        } else {
+            circle1.dy += 1;
+        };
+
+        circle1.x += circle1.dx;
+        circle1.y += circle1.dy;
+    }
 }
 
 init();
