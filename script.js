@@ -1,5 +1,5 @@
 class ball { 
-    constructor(r, x, y, dx, dy, color="#ffffff", isgravity=true, isvelocity=0) {
+    constructor(r, x, y, dx, dy, color="#ffffff", isgravity=true, isvelocityX=0, isvelocityY=0) {
         this.r = r;
         this.x = x;
         this.y = y - r;
@@ -7,7 +7,8 @@ class ball {
         this.dy = dy; 
         this.color = color;
         this.isgravity = isgravity;
-        this.isvelocity = isvelocity;
+        this.isvelocityX = isvelocityX;
+        this.isvelocityY = isvelocityY;
     }
 
     draw(ctx) {
@@ -133,26 +134,32 @@ class ball {
         this.y += this.dy;
     }
 
-    velocity(preMousePos, curMousePos, velocityXLimit, velocityYLimit) {
-        console.log(`x: ${preMousePos.x} ${curMousePos.x}, y: ${preMousePos.y} ${curMousePos.y}`)
-        this.isvelocity = {vX: curMousePos.x - preMousePos.x, vY: curMousePos.y - preMousePos.y};
-        console.log(this.isvelocity);
+    velocity(preMousePos, curMousePos, preTimeStamp, curTimeStamp, velocityXLimit, velocityYLimit) {
+        const distanceX = curMousePos.x - preMousePos.x;
+        const distanceY = curMousePos.y - preMousePos.y;
+        const time = curTimeStamp - preTimeStamp;
 
-        if (this.isvelocity.vX > velocityXLimit) {
-            this.isvelocity.vX = velocityXLimit
-        } else if (this.isvelocity.vX < -velocityXLimit) {
-            this.isvelocity.vX = -velocityXLimit
-        }
+        this.isvelocityX = distanceX / time;
+        this.isvelocityY = distanceY / time;
 
-        if (this.isvelocity.vY > velocityYLimit) {
-            this.isvelocity.vY = velocityYLimit
-        } else if (this.isvelocity.vY < -velocityYLimit) {
-            this.isvelocity.vY = -velocityYLimit
-        }
-        console.log(`vX = ${this.isvelocity.vX}, vY = ${this.isvelocity.vY}`);
+        console.log(this.isvelocityX, this.isvelocityY);
 
-        this.dx = Number.isNaN(this.isvelocity.vX) ? this.dx : this.isvelocity.vX;
-        this.dy = Number.isNaN(this.isvelocity.vY) ? this.dy : this.isvelocity.vY;
+        if (this.isvelocityX > velocityXLimit) {
+            this.isvelocityX = velocityXLimit;
+        } else if (this.isvelocityX < -velocityXLimit) {
+            this.isvelocityX = -velocityXLimit;
+        };
+
+        if (this.isvelocityY > velocityYLimit) {
+            this.isvelocityY = velocityYLimit;
+        } else if (this.isvelocityY < -velocityYLimit) {
+            this.isvelocityY = -velocityYLimit;
+        };
+        
+        this.dx = this.isvelocityX * 16.67;
+        this.dy = this.isvelocityY * 16.67;
+
+
     }
 
     dragLimit(mousePos) {
@@ -247,11 +254,12 @@ const canvas = document.getElementById('myCanvas');
 const ctx = canvas.getContext('2d');
 
 const lightpos = [innerWidth/2, -30, 250];
+const myDate = new Date();
 
 let is_start = false;
 let mousePos = {x: undefined, y: undefined}, preMousePos = {x: undefined, y: undefined}, curMousePos = {x: undefined, y: undefined};
 let title, ct_start, topGlitchBar, bottomGlitchBar;
-let circle1, dx, dy, velocityXLimit, velocityYLimit, iniCircleX, iniCircleY;
+let circle1, dx, dy, velocityXLimit, velocityYLimit, iniCircleX, iniCircleY, preTimeStamp, curTimeStamp;
 
 function init() {
     canvas.width = window.innerWidth;
@@ -287,8 +295,8 @@ function init() {
     iniCircleY = 120;
     dx = -1;
     dy = 2;
-    velocityXLimit = 10;
-    velocityYLimit = 30;
+    velocityXLimit = 1.5;
+    velocityYLimit = 1.5;
 
     circle1 = new ball(60, iniCircleX, iniCircleY, dx, dy);
 }
@@ -336,7 +344,7 @@ function getMousePos(canvas, e) {
         x: e.clientX - rectBounds.left,
         y: e.clientY - rectBounds.top
     }
-}
+} 
 
 function isInside(mousePos, circlePos) {
     let distanceX = mousePos.x - circlePos.x;
@@ -351,6 +359,7 @@ canvas.addEventListener("mousedown", (e) => {
     if (isInside(mousePos, circle1)) {
         isDragging = true;
         preMousePos = mousePos;
+        preTimeStamp = Date.now();
     }
     
 })
@@ -358,13 +367,16 @@ canvas.addEventListener("mousedown", (e) => {
 canvas.addEventListener("mousemove", (e) => {
     mousePos = getMousePos(canvas, e);
     if (!isDragging) return;
+    curMousePos = mousePos;
+    curTimeStamp = Date.now();
     circle1.dragLimit(mousePos);
-})
+    circle1.velocity(preMousePos, curMousePos, preTimeStamp, curTimeStamp, velocityXLimit, velocityYLimit)
+    preMousePos = curMousePos;
+    preTimeStamp = curTimeStamp;
+})  
 
 canvas.addEventListener("mouseup", (e) => {
     isDragging = false;
-    curMousePos = mousePos
-    circle1.velocity(preMousePos, curMousePos, velocityXLimit, velocityYLimit);
     preMousePos = 0;
     curMousePos = 0;
 })
