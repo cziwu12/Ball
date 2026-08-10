@@ -3,7 +3,7 @@ A website with an interactable pixelated ball that has physics based mechanics. 
 
 Link to website: 
 
-![Alt text](images\Screenshot 2026-08-10 224720.png)
+![Alt text](./images/Screenshot%202026-08-10%20224720.png)
 
 ## Features 
 
