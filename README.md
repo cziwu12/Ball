@@ -7,7 +7,7 @@ Start page:
 ![Alt text](./images/Screenshot%202026-08-10%20224720.png)
 
 Ball:
-![Alt text](./images/Screenshot%202026-08-10%20224720.png)
+![Alt text](./images/Screenshot%202026-08-10%20185428.png)
 
 ## Features 
 
