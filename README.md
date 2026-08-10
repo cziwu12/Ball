@@ -1,8 +1,12 @@
 # Ball
 A website with an interactable pixelated ball that has physics based mechanics. Click to spawn the ball and drag it to throw it around.
 
-Link to website: 
+Link to website: https://ball-nine-eta.vercel.app/
 
+Start page: 
+![Alt text](./images/Screenshot%202026-08-10%20224720.png)
+
+Ball:
 ![Alt text](./images/Screenshot%202026-08-10%20224720.png)
 
 ## Features 
