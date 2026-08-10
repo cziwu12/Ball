@@ -3,6 +3,8 @@ A website with an interactable pixelated ball that has physics based mechanics. 
 
 Link to website: 
 
+![Alt text](images\Screenshot 2026-08-10 224720.png)
+
 ## Features 
 
 - Interactable Ball
@@ -18,7 +20,19 @@ Link to website:
 
 ## To run locally
 
-Download or clone the repo and open bash`index.html`
+Download or clone the repo and open `index.html`
+
+## Techstack
+
+- HTML
+- CSS
+- JS
+
+## License
+
+This project is licensed under the GNU General Public License v3.0 (GPLv3).
+
+
 
 
 
