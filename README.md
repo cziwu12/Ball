@@ -1,2 +1,25 @@
 # Ball
-A Site with a Ball
+A website with an interactable pixelated ball that has physics based mechanics. Click to spawn the ball and drag it to throw it around.
+
+Link to website: 
+
+## Features 
+
+- Interactable Ball
+- Gravity and throwing physics
+- Lighting and shading
+
+## Usage
+
+- Click to start
+- A ball will spawn in, click and hold to grab the ball
+- Drag to move the ball and mouse up to release the ball
+- Ball momentum is determined by how fast you drag. 
+
+## To run locally
+
+Download or clone the repo and open bash`index.html`
+
+
+
+
