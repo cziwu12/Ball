@@ -1,5 +1,5 @@
 class ball { 
-    constructor(r, x, y, dx, dy, color="#ffffff", isgravity=true, isvelocityX=0, isvelocityY=0) {
+    constructor(r, x, y, dx, dy, color="#ffffff", isgravity=true, isvelocityX=0, isvelocityY=0, isGlitched=false) {
         this.r = r;
         this.x = x;
         this.y = y - r;
@@ -9,6 +9,7 @@ class ball {
         this.isgravity = isgravity;
         this.isvelocityX = isvelocityX;
         this.isvelocityY = isvelocityY;
+        this.isGlitched = isGlitched;
     }
 
     draw(ctx) {
@@ -19,7 +20,7 @@ class ball {
         ctx.closePath();
     }
 
-    shade(ctx, pixelSize, lightpos){
+    shade(ctx, pixelSize, lightpos, time){
         const lightPosition = lightpos;
 
         const bayer4x4 = [
@@ -31,12 +32,23 @@ class ball {
 
         const ditherSpread = 0.4;
 
+        let x_shift;
+
         for (let y = -(this.r)-4; y <= (this.r); y += pixelSize) {
-            for (let x = -(this.r)-2; x <= (this.r)+2; x += pixelSize) {
+            const randWint = Math.floor(Math.random() * (3 - 1 + 1)) + 1;
+
+            if (randWint == 2 && time == 1) {
+                x_shift = Math.random() < 0.5 ? 14 : -14 ;
+            } else {
+                x_shift = 0;
+            }
+
+            for (let x = -(this.r)-2 - x_shift; x <= (this.r)+2 + x_shift; x += pixelSize) {
                 let check, brightness, ditherBrightness;
 
-                screenX = Math.floor(this.x + x / pixelSize);
-                screenY = Math.floor(this.y + y / pixelSize);
+                const screenX = Math.floor(this.x + x / pixelSize);
+                const screenY = Math.floor(this.y + y / pixelSize);
+
 
                 const bayerX = ((screenX % 4) + 4) % 4;
                 const bayerY = ((screenY % 4) + 4) % 4;
@@ -113,7 +125,7 @@ class ball {
                         shade = "rgb(62, 62, 62)"; } 
                 };
                 ctx.fillStyle = shade;
-                ctx.fillRect(this.x + x, this.y + y, pixelSize, pixelSize);
+                ctx.fillRect(this.x + x + x_shift, this.y + y, pixelSize, pixelSize);
 
             }
         }
@@ -259,7 +271,7 @@ const myDate = new Date();
 let is_start = false;
 let mousePos = {x: undefined, y: undefined}, preMousePos = {x: undefined, y: undefined}, curMousePos = {x: undefined, y: undefined};
 let title, ct_start, topGlitchBar, bottomGlitchBar;
-let circle1, dx, dy, velocityXLimit, velocityYLimit, iniCircleX, iniCircleY, preTimeStamp, curTimeStamp;
+let circle1, dx, dy, velocityXLimit, velocityYLimit, iniCircleX, iniCircleY, preTimeStamp, curTimeStamp, time;
 
 function init() {
     canvas.width = window.innerWidth;
@@ -297,6 +309,7 @@ function init() {
     dy = 2;
     velocityXLimit = 1.5;
     velocityYLimit = 1.5;
+    time = 30;
 
     circle1 = new ball(60, iniCircleX, iniCircleY, dx, dy);
 }
@@ -308,8 +321,12 @@ function update() {
     repeating_gradient(20, 150, 300, 15, topGlitchBar);
     repeating_gradient(20, 165, 300, 7, bottomGlitchBar);
 
-    circle1.draw(ctx);
-    circle1.shade(ctx, 2, lightpos);
+    //circle1.draw(ctx);
+    circle1.shade(ctx, 2, lightpos, time);
+    time -= 1;
+    if (time == 0) {
+        time = Math.floor(Math.random() * (70 - 20 + 1)) + 20;
+    }
 
     window.requestAnimationFrame(update);
 }
@@ -380,3 +397,15 @@ canvas.addEventListener("mouseup", (e) => {
     preMousePos = 0;
     curMousePos = 0;
 })
+
+canvas.addEventListener("dblclick", (e) => {
+    circle1.isGlitched = true;
+    console.log(circle1.isGlitched);
+    clearTimeout(circle1.glitchTimeout)
+
+    circle1.glitchTimeout = setTimeout(() => {
+        circle1.isGlitched = false;
+        console.log(circle1.isGlitched);
+    }, 1000)
+})
+
