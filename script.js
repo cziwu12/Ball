@@ -32,15 +32,17 @@ class ball {
 
         const ditherSpread = 0.4;
 
-        let x_shift;
+        let x_shift, noiseVal;
 
         for (let y = -(this.r)-4; y <= (this.r); y += pixelSize) {
             const randWint = Math.floor(Math.random() * (3 - 1 + 1)) + 1;
 
-            if (randWint == 2 && time == 1) {
+            if (randWint == 2 && this.isGlitched == true) {
                 x_shift = Math.random() < 0.5 ? 14 : -14 ;
+                noiseVal = 0.8;
             } else {
                 x_shift = 0;
+                noiseVal = 1;
             }
 
             for (let x = -(this.r)-2 - x_shift; x <= (this.r)+2 + x_shift; x += pixelSize) {
@@ -55,7 +57,7 @@ class ball {
 
                 const ditherValue = (bayer4x4[bayerY][bayerX] - 0.5) * ditherSpread;
 
-                const d2 = x*x + y*y;
+                const d2 = x*x + 200 + y*y + 200;
                 
                 if (d2 > ((this.r)*(this.r) + 340)) {
                     continue;
@@ -124,11 +126,15 @@ class ball {
                     } else { 
                         shade = "rgb(62, 62, 62)"; } 
                 };
-                ctx.fillStyle = shade;
+                ctx.fillStyle = Math.random() < noiseVal ? shade : 'blue';
+                //ctx.fillStyle = shade;
+                //ctx.fillStyle = Math.random() < 0.5 ? shade : ['yellow', 'magenta', 'blue', 'green', 'red'][Math.floor(Math.random() * 5)];
                 ctx.fillRect(this.x + x + x_shift, this.y + y, pixelSize, pixelSize);
 
             }
         }
+
+        
     }
 
     gravity(dx, dy) {
@@ -325,7 +331,7 @@ function update() {
     circle1.shade(ctx, 2, lightpos, time);
     time -= 1;
     if (time == 0) {
-        time = Math.floor(Math.random() * (70 - 20 + 1)) + 20;
+        time = Math.floor(Math.random() * (60 - 20 + 1)) + 20;
     }
 
     window.requestAnimationFrame(update);
@@ -399,13 +405,15 @@ canvas.addEventListener("mouseup", (e) => {
 })
 
 canvas.addEventListener("dblclick", (e) => {
-    circle1.isGlitched = true;
-    console.log(circle1.isGlitched);
-    clearTimeout(circle1.glitchTimeout)
+    if (isInside(mousePos, circle1)) {
+        circle1.isGlitched = true;
+        console.log(`circle1.isGlitched = ${circle1.isGlitched}`);
+        clearTimeout(circle1.glitchTimeout)
 
-    circle1.glitchTimeout = setTimeout(() => {
-        circle1.isGlitched = false;
-        console.log(circle1.isGlitched);
-    }, 1000)
+        circle1.glitchTimeout = setTimeout(() => {
+            circle1.isGlitched = false;
+            console.log(`circle1.isGlitched 2 = ${circle1.isGlitched}`);
+        }, 1000)  
+    }
 })
 
