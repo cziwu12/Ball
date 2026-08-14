@@ -32,20 +32,21 @@ class ball {
 
         const ditherSpread = 0.4;
 
-        let x_shift, noiseVal;
+        let glitch_prob = 0;
+        let horizontal_shift = (this.isGlitched == true) ? Math.floor(Math.random() * (15 - (-15) + 1)) + (-15) : 0;
+        let horizontal_shift_height = Math.floor(Math.random() * (10 - 1 + 1)) + 1;
 
         for (let y = -(this.r)-4; y <= (this.r); y += pixelSize) {
-            const randWint = Math.floor(Math.random() * (3 - 1 + 1)) + 1;
 
-            if (randWint == 2 && this.isGlitched == true) {
-                x_shift = Math.random() < 0.5 ? 14 : -14 ;
-                noiseVal = 0.8;
-            } else {
-                x_shift = 0;
-                noiseVal = 1;
+            if (this.isGlitched == true) {
+                glitch_prob = Math.floor(Math.random() * (5 - 1 + 1)) + 1;
+                if (glitch_prob == 2 && horizontal_shift_height <= 0) {
+                    horizontal_shift = Math.floor(Math.random() * (15 - (-15) + 1)) + (-15);
+                    horizontal_shift_height = Math.floor(Math.random() * (10 - 1 + 1)) + 1;
+                } 
             }
 
-            for (let x = -(this.r)-2 - x_shift; x <= (this.r)+2 + x_shift; x += pixelSize) {
+            for (let x = -(this.r)-200 - horizontal_shift; x <= (this.r)+200 + horizontal_shift; x += pixelSize) {
                 let check, brightness, ditherBrightness;
 
                 const screenX = Math.floor(this.x + x / pixelSize);
@@ -126,15 +127,15 @@ class ball {
                     } else { 
                         shade = "rgb(62, 62, 62)"; } 
                 };
-                ctx.fillStyle = Math.random() < noiseVal ? shade : 'blue';
-                //ctx.fillStyle = shade;
+                //ctx.fillStyle = Math.random() < noiseVal ? shade : 'blue';
+                ctx.fillStyle = shade;
                 //ctx.fillStyle = Math.random() < 0.5 ? shade : ['yellow', 'magenta', 'blue', 'green', 'red'][Math.floor(Math.random() * 5)];
-                ctx.fillRect(this.x + x + x_shift, this.y + y, pixelSize, pixelSize);
+                ctx.fillRect(this.x + x + horizontal_shift, this.y + y, pixelSize, pixelSize);
 
             }
-        }
+            horizontal_shift_height -= 1;
 
-        
+        }
     }
 
     gravity(dx, dy) {
@@ -159,8 +160,6 @@ class ball {
 
         this.isvelocityX = distanceX / time;
         this.isvelocityY = distanceY / time;
-
-        console.log(this.isvelocityX, this.isvelocityY);
 
         if (this.isvelocityX > velocityXLimit) {
             this.isvelocityX = velocityXLimit;
@@ -238,7 +237,7 @@ function repeating_gradient(startX, startY, width, height, pattern) {
     ctx.shadowOffsetX = 5;
     ctx.shadowOffsetY = 5;
 
-    let currentX = 0;
+    let currentX = 0;  
     let last_pixel_x = 0;
 
     while (currentX < width) {
@@ -246,7 +245,7 @@ function repeating_gradient(startX, startY, width, height, pattern) {
             let sliceWidth = p.end - p.start;
             if (currentX + sliceWidth > width) {
                 sliceWidth = width - currentX;
-            }
+            } 
             
             ctx.fillStyle = p.color;
             ctx.fillRect(startX + currentX, startY, sliceWidth, height);
@@ -378,9 +377,9 @@ function isInside(mousePos, circlePos) {
 }
 
 canvas.addEventListener("mousedown", (e) => {
-    mousePos = getMousePos(canvas, e);
     if (isInside(mousePos, circle1)) {
         isDragging = true;
+        mousePos = getMousePos(canvas, e);
         preMousePos = mousePos;
         preTimeStamp = Date.now();
     }
@@ -407,13 +406,11 @@ canvas.addEventListener("mouseup", (e) => {
 canvas.addEventListener("dblclick", (e) => {
     if (isInside(mousePos, circle1)) {
         circle1.isGlitched = true;
-        console.log(`circle1.isGlitched = ${circle1.isGlitched}`);
         clearTimeout(circle1.glitchTimeout)
+        circle1.dy += 7;
 
         circle1.glitchTimeout = setTimeout(() => {
             circle1.isGlitched = false;
-            console.log(`circle1.isGlitched 2 = ${circle1.isGlitched}`);
         }, 1000)  
     }
 })
-
