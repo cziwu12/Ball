@@ -35,6 +35,9 @@ class ball {
         let glitch_prob = 0;
         let horizontal_shift = (this.isGlitched == true) ? Math.floor(Math.random() * (15 - (-15) + 1)) + (-15) : 0;
         let horizontal_shift_height = Math.floor(Math.random() * (10 - 1 + 1)) + 1;
+        let gli_shade;
+
+        const rand_color = ['red', 'green', 'blue', 'cyan', 'magenta', 'yellow']
 
         for (let y = -(this.r)-4; y <= (this.r); y += pixelSize) {
 
@@ -43,6 +46,8 @@ class ball {
                 if (glitch_prob == 2 && horizontal_shift_height <= 0) {
                     horizontal_shift = Math.floor(Math.random() * (15 - (-15) + 1)) + (-15);
                     horizontal_shift_height = Math.floor(Math.random() * (10 - 1 + 1)) + 1;
+                    gli_shade = rand_color[Math.floor(Math.random() * rand_color.length)];
+                    console.log(gli_shade);
                 } 
             }
 
@@ -127,10 +132,14 @@ class ball {
                     } else { 
                         shade = "rgb(62, 62, 62)"; } 
                 };
-                //ctx.fillStyle = Math.random() < noiseVal ? shade : 'blue';
                 ctx.fillStyle = shade;
-                //ctx.fillStyle = Math.random() < 0.5 ? shade : ['yellow', 'magenta', 'blue', 'green', 'red'][Math.floor(Math.random() * 5)];
                 ctx.fillRect(this.x + x + horizontal_shift, this.y + y, pixelSize, pixelSize);
+                
+                if (this.isGlitched == true) {
+                    //let y_shift = Math.floor(Math.random() * (5 - 1 + 1)) + 1
+                    ctx.fillStyle = gli_shade;
+                    ctx.fillRect(this.x + x + horizontal_shift, this.y + y + 5, pixelSize, pixelSize);
+                }
 
             }
             horizontal_shift_height -= 1;
@@ -284,7 +293,7 @@ function init() {
 
     isDragging = false;
 
-    title = new text("Ball", "serif", "160px", "bold", "left", 20, 130, "#ffffff",true, 25, 135);
+    title = new text("Test", "serif", "160px", "bold", "left", 20, 130, "#ffffff",true, 25, 135);
     ct_start = new text("click anywhere to start", "Arial", "20px", "", "center", innerWidth/2, innerHeight - 50, "#e2e2e2", true, (innerWidth/2) + 2, innerHeight-47);
 
     topGlitchBar = [
