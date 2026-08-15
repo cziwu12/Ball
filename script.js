@@ -35,20 +35,21 @@ class ball {
         let glitch_prob = 0;
         let horizontal_shift = (this.isGlitched == true) ? Math.floor(Math.random() * (15 - (-15) + 1)) + (-15) : 0;
         let horizontal_shift_height = Math.floor(Math.random() * (10 - 1 + 1)) + 1;
-        let gli_shade;
+        let gli_shade, missChunk_prob, localX;
 
-        const rand_color = ['red', 'green', 'blue', 'cyan', 'magenta', 'yellow']
+        const rand_color = ['red', 'green', 'blue', 'cyan', 'magenta', 'magenta', 'magenta', 'yellow', 'rgb(111, 0, 255)', 'rgb(111, 0, 255)', 'rgb(111, 0, 255)', 'rgb(0, 255, 0)', 'rgb(0, 255, 0)', 'black', 'black', 'white', 'white']
 
         for (let y = -(this.r)-4; y <= (this.r); y += pixelSize) {
 
             if (this.isGlitched == true) {
-                glitch_prob = Math.floor(Math.random() * (5 - 1 + 1)) + 1;
+                glitch_prob = randNum(5, 1);
                 if (glitch_prob == 2 && horizontal_shift_height <= 0) {
-                    horizontal_shift = Math.floor(Math.random() * (15 - (-15) + 1)) + (-15);
-                    horizontal_shift_height = Math.floor(Math.random() * (10 - 1 + 1)) + 1;
+                    horizontal_shift = randNum(15, -15);
+                    horizontal_shift_height = randNum(10, 1);
                     gli_shade = rand_color[Math.floor(Math.random() * rand_color.length)];
-                    console.log(gli_shade);
+                    missChunk_prob = randNum(20, 1);
                 } 
+                //missChunk_prob = 0;
             }
 
             for (let x = -(this.r)-200 - horizontal_shift; x <= (this.r)+200 + horizontal_shift; x += pixelSize) {
@@ -133,16 +134,28 @@ class ball {
                         shade = "rgb(62, 62, 62)"; } 
                 };
                 ctx.fillStyle = shade;
-                ctx.fillRect(this.x + x + horizontal_shift, this.y + y, pixelSize, pixelSize);
+                ctx.fillRect(this.x + x + horizontal_shift, this.y + y, pixelSize, pixelSize);          
                 
                 if (this.isGlitched == true) {
-                    //let y_shift = Math.floor(Math.random() * (5 - 1 + 1)) + 1
+                    let y_shift = Math.floor(Math.random() * (5 - 1 + 1)) + 1
                     ctx.fillStyle = gli_shade;
                     ctx.fillRect(this.x + x + horizontal_shift, this.y + y + 5, pixelSize, pixelSize);
                 }
 
+                localX = x;
+
             }
             horizontal_shift_height -= 1;
+
+            if (this.isGlitched == true) {
+                if (missChunk_prob == 5) {
+                    ctx.globalCompositeOperation = "destination-out";
+                    ctx.fillRect(randNum((this.x + localX), (this.x - (localX+50))), randNum((this.y + y), (this.y - y+50)), randNum(this.r, 1), randNum(this.r, 1));
+                    ctx.globalCompositeOperation = "source-over";
+                    ctx.fillStyle = gli_shade;
+                    ctx.fillRect(randNum((this.x + localX), (this.x - localX)), randNum((this.y + y), (this.y - (y+50))), randNum(this.r/2, 1), randNum(this.r/2, 1));                        
+                }
+            }
 
         }
     }
@@ -271,6 +284,10 @@ function repeating_gradient(startX, startY, width, height, pattern) {
     ctx.restore(); 
 };
 
+function randNum(max, min) {
+    return Math.floor(Math.random() * (max - (min) + 1)) + (min);
+}
+
 function normalizeVector(vector, magnitude) {
     normalized_vector =  [(vector[0] / magnitude), (vector[1] / magnitude), (vector[2] / magnitude)];
     return normalized_vector;
@@ -293,7 +310,7 @@ function init() {
 
     isDragging = false;
 
-    title = new text("Test", "serif", "160px", "bold", "left", 20, 130, "#ffffff",true, 25, 135);
+    title = new text("Ball", "serif", "160px", "bold", "left", 20, 130, "#ffffff",true, 25, 135);
     ct_start = new text("click anywhere to start", "Arial", "20px", "", "center", innerWidth/2, innerHeight - 50, "#e2e2e2", true, (innerWidth/2) + 2, innerHeight-47);
 
     topGlitchBar = [
@@ -423,3 +440,5 @@ canvas.addEventListener("dblclick", (e) => {
         }, 1000)  
     }
 })
+
+
