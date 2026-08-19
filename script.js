@@ -63,13 +63,13 @@ class ball {
         for (let y = -(this.r) - 4; y <= this.r; y += pixelSize) {
             if (this.isGlitched == true) {
                 glitch_prob = randNum(5, 1);
+                
                 if (glitch_prob == 2 && horizontal_shift_height <= 0) {
                     horizontal_shift = randNum(15, -15);
                     horizontal_shift_height = randNum(10, 1);
                     gli_shade = rand_color[Math.floor(Math.random() * rand_color.length)];
                     missChunk_prob = randNum(10, 1);
                     rgb_yShift = randNum(5, 0);
-
                 } 
             } else {
                 horizontal_shift = 0;
@@ -78,6 +78,7 @@ class ball {
             for (let x = -(this.r)-200 - horizontal_shift; x <= (this.r)+200 + horizontal_shift; x += pixelSize) {
                 let check, brightness, ditherBrightness;
                 let yshift = 0;
+
                 /*if (this.isGlitched) {
                     for (let slice of vertical_slice) {
                         if (x >= slice.start && x < slice.end) {
@@ -174,11 +175,9 @@ class ball {
                 }
                 
                 localX = x;
-
             }
             horizontal_shift_height -= 1;
 
-            
             if (this.isGlitched == true) {
                 if (missChunk_prob == 5) {
                     ctx.globalCompositeOperation = "destination-out";
@@ -188,7 +187,6 @@ class ball {
                     ctx.fillRect(randNum((this.x + localX), (this.x - localX)), randNum((this.y + y), (this.y - (y+50))), randNum(this.r/2, 1), randNum(this.r/2, 1));                        
                 }
             }
-            
 
         }
     }
@@ -307,7 +305,7 @@ function repeating_gradient(startX, startY, width, height, pattern) {
             if (currentX >= width) break;
         }
     }
-
+    
     ctx.shadowColor = 'transparent';
     ctx.shadowOffsetX = 0;
     ctx.shadowOffsetY = 0;
