@@ -33,31 +33,62 @@ class ball {
         const ditherSpread = 0.4;
 
         let glitch_prob = 0;
-        let horizontal_shift = (this.isGlitched == true) ? Math.floor(Math.random() * (15 - (-15) + 1)) + (-15) : 0;
-        let horizontal_shift_height = Math.floor(Math.random() * (10 - 1 + 1)) + 1;
-        let gli_shade, missChunk_prob, localX;
+        let horizontal_shift = (this.isGlitched == true) ? randNum(15, -15) : 0;
+        let horizontal_shift_height = randNum(10, 1);
+        let gli_shade, missChunk_prob, localX, rgb_yShift;
 
         const rand_color = ['red', 'green', 'blue', 'cyan', 'magenta', 'magenta', 'magenta', 'yellow', 'rgb(111, 0, 255)', 'rgb(111, 0, 255)', 'rgb(111, 0, 255)', 'rgb(0, 255, 0)', 'rgb(0, 255, 0)', 'black', 'black', 'white', 'white']
 
-        for (let y = -(this.r)-4; y <= (this.r); y += pixelSize) {
+        /*
+        let vertical_slice = [];
 
+        if (this.isGlitched == true) {
+            const vertical_shift_slice = randNum(4, 2);
+            let sliceStart = -(this.r) - 20;
+
+            for (let i=0; i < vertical_shift_slice; i++) {
+                const width = randNum(60, 30);
+                const vertical_shift = randNum(16, -16);
+
+                vertical_slice.push({
+                    start: sliceStart,
+                    end: sliceStart + width,
+                    vertical_shift: vertical_shift
+                });
+
+                sliceStart += width;
+            }
+        }*/
+
+        for (let y = -(this.r) - 4; y <= this.r; y += pixelSize) {
             if (this.isGlitched == true) {
                 glitch_prob = randNum(5, 1);
                 if (glitch_prob == 2 && horizontal_shift_height <= 0) {
                     horizontal_shift = randNum(15, -15);
                     horizontal_shift_height = randNum(10, 1);
                     gli_shade = rand_color[Math.floor(Math.random() * rand_color.length)];
-                    missChunk_prob = randNum(20, 1);
+                    missChunk_prob = randNum(10, 1);
+                    rgb_yShift = randNum(5, 0);
+
                 } 
-                //missChunk_prob = 0;
+            } else {
+                horizontal_shift = 0;
             }
 
             for (let x = -(this.r)-200 - horizontal_shift; x <= (this.r)+200 + horizontal_shift; x += pixelSize) {
                 let check, brightness, ditherBrightness;
+                let yshift = 0;
+                /*if (this.isGlitched) {
+                    for (let slice of vertical_slice) {
+                        if (x >= slice.start && x < slice.end) {
+                            yshift = slice.vertical_shift;
+                            break;
+                        }
+                    }
+                }*/
 
                 const screenX = Math.floor(this.x + x / pixelSize);
                 const screenY = Math.floor(this.y + y / pixelSize);
-
 
                 const bayerX = ((screenX % 4) + 4) % 4;
                 const bayerY = ((screenY % 4) + 4) % 4;
@@ -98,9 +129,9 @@ class ball {
                     const worldY = this.y + y;
                     const worldZ = z;
                     const lightVector = [
-                        lightPosition[0] - worldX,
+                        lightPosition[0] - worldX, 
                         lightPosition[1] - worldY,
-                        lightPosition[2] - worldZ
+                        lightPosition[2] - worldZ 
                     ];
                     const lightMagnitude = Math.sqrt(
                         lightVector[0]**2 +
@@ -134,28 +165,30 @@ class ball {
                         shade = "rgb(62, 62, 62)"; } 
                 };
                 ctx.fillStyle = shade;
-                ctx.fillRect(this.x + x + horizontal_shift, this.y + y, pixelSize, pixelSize);          
+
+                ctx.fillRect(this.x + x + horizontal_shift, this.y + y + yshift, pixelSize, pixelSize);          
                 
                 if (this.isGlitched == true) {
-                    let y_shift = Math.floor(Math.random() * (5 - 1 + 1)) + 1
                     ctx.fillStyle = gli_shade;
-                    ctx.fillRect(this.x + x + horizontal_shift, this.y + y + 5, pixelSize, pixelSize);
+                    ctx.fillRect(this.x + x + horizontal_shift, this.y + y + rgb_yShift, pixelSize, pixelSize);
                 }
-
+                
                 localX = x;
 
             }
             horizontal_shift_height -= 1;
 
+            
             if (this.isGlitched == true) {
                 if (missChunk_prob == 5) {
                     ctx.globalCompositeOperation = "destination-out";
-                    ctx.fillRect(randNum((this.x + localX), (this.x - (localX+50))), randNum((this.y + y), (this.y - y+50)), randNum(this.r, 1), randNum(this.r, 1));
+                    ctx.fillRect(randNum((this.x + localX), (this.x - (localX-50))), randNum((this.y + y), (this.y - y+50)), randNum(this.r, 1), randNum(this.r, 1));
                     ctx.globalCompositeOperation = "source-over";
                     ctx.fillStyle = gli_shade;
                     ctx.fillRect(randNum((this.x + localX), (this.x - localX)), randNum((this.y + y), (this.y - (y+50))), randNum(this.r/2, 1), randNum(this.r/2, 1));                        
                 }
             }
+            
 
         }
     }
