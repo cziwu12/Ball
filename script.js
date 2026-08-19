@@ -231,7 +231,6 @@ class ball {
         this.dx = this.isvelocityX * 16.67;
         this.dy = this.isvelocityY * 16.67;
 
-
     }
 
     dragLimit(mousePos) {
@@ -280,7 +279,6 @@ class text {
         ctx.textAlign = this.tAlign;
         ctx.fillText(this.tText, this.tX, this.tY);
     }
-
 };
 
 function repeating_gradient(startX, startY, width, height, pattern) {
@@ -385,7 +383,6 @@ function update() {
     repeating_gradient(20, 150, 300, 15, topGlitchBar);
     repeating_gradient(20, 165, 300, 7, bottomGlitchBar);
 
-    //circle1.draw(ctx);
     circle1.shade(ctx, 2, lightpos, time);
     time -= 1;
     if (time == 0) {

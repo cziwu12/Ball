@@ -1,19 +1,35 @@
 # Ball
-A website with an interactable pixelated ball that has physics based mechanics. Click to spawn the ball and drag it to throw it around.
+A website with an interactable pixelated ball that has physics based mechanics and glitch effects. Click to spawn the ball. Drag it to throw it around. Double click to glitch the ball.
+
+My first website, coded with HTML, CSS and JS (mostly JS).
 
 Link to website: https://ball-nine-eta.vercel.app/
 
 Start page: 
+
 ![Alt text](./images/Screenshot%202026-08-10%20224720.png)
 
 Ball:
+
 ![Alt text](./images/Screenshot%202026-08-10%20185428.png)
+
+Ball Glitched:
+
+![Alt text](./images/Screenshot%202026-08-19%20224000.png)
 
 ## Features 
 
 - Interactable Ball
 - Gravity and throwing physics
 - Lighting and shading
+- Glitch Effect
+
+## Features of Glitch Effect
+
+- Horizontal Slice Split
+- RGB Seperation
+- Random Chunks
+- Missing Chunks 
 
 ## Usage
 
@@ -21,10 +37,13 @@ Ball:
 - A ball will spawn in, click and hold to grab the ball
 - Drag to move the ball and mouse up to release the ball
 - Ball momentum is determined by how fast you drag. 
+- Double click on ball to see the ball glitch out
 
 ## To run locally
 
 Download or clone the repo and open `index.html`
+
+`https://github.com/cziwu12/Ball.git` 
 
 ## Techstack
 
