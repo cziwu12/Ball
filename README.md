@@ -3,7 +3,7 @@ A website with an interactable pixelated ball that has physics based mechanics a
 
 My first website, coded with HTML, CSS and JS (mostly JS). (Also ignore the commented code, that's vertical slice split which I don't really like the effect so I decided to not include it)
 
-Link to website: https://ball-nine-eta.vercel.app/
+Link to website: https://ball-e9il.vercel.app/
 
 Start page: 
 
